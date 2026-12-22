@@ -5,6 +5,16 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./common.sh
 
+usage_error() {
+  echo "$1" >&2
+  echo "사용: ./export.sh [설정 폴더]   (옵션이 없습니다. 내보낸 결과는 git diff 로 봅니다)" >&2
+  exit 2
+}
+
+# 옵션을 붙이면(--dry-run 등) 그것을 설정 폴더로 알고 config/ 를 비워 버리지 않고 멈춥니다.
+[ $# -le 1 ] || usage_error "설정 폴더는 하나만 줍니다: $*"
+case "${1:-}" in -*) usage_error "알 수 없는 옵션입니다: $1" ;; esac
+
 # 이 기기 IDE 에 아직 넣지 않은 변경(다른 기기에서 받은 것)이 config/ 에 있으면, 내보내기가 그것을 되돌립니다.
 if [ "$(cat "$(sync_mark)" 2> /dev/null)" != "$(config_digest)" ]; then
   echo "config/ 가 이 기기에서 마지막으로 맞춘 뒤 바뀌었습니다(다른 기기의 변경을 받았거나 이 기기에서 처음 씁니다)." >&2
@@ -13,6 +23,7 @@ if [ "$(cat "$(sync_mark)" 2> /dev/null)" != "$(config_digest)" ]; then
 fi
 
 src="${1:-$(latest_config_dir)}"
+[ -d "$src" ] || usage_error "설정 폴더가 없습니다: $src"
 echo "내보내는 곳: $src"
 
 # 지운 설정도 반영되도록 매번 새로 담습니다.
