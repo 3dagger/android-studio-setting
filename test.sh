@@ -176,6 +176,37 @@ check "IDE 에서 지운 파일은 config/ 에서도 빠집니다" not test -e "
 run import.sh --dry-run "$ide"
 check "내보낸 직후에는 넣을 차이가 없습니다" prints "차이 없음"
 
+echo "git 이 저장소를 읽지 못할 때"
+echo "template from repo" > "$work/config/templates/kotlin.xml"
+keep config "$work/config"
+keep ide "$ide"
+mv "$work/.git" "$work/.git-off"
+run export.sh "$ide"
+check ".git 이 없으면 export 는 멈춥니다" exits 1
+check "이유를 알립니다" prints "git 이 이 저장소를 읽지 못해 멈춥니다"
+check "넣으라는 틀린 안내를 하지 않습니다" not prints "./import.sh"
+check "멈춘 export 는 config/ 를 그대로 둡니다" same_tree "$work/config" "$tmp/kept-config"
+run import.sh "$ide"
+check ".git 이 없으면 import 는 멈춥니다" exits 1
+check "이유를 알립니다" prints "git 이 이 저장소를 읽지 못해 멈춥니다"
+check "멈춘 import 는 설정 폴더를 그대로 둡니다" same_tree "$ide" "$tmp/kept-ide"
+run import.sh --dry-run "$ide"
+check "미리 보기는 .git 이 없어도 됩니다" exits 0
+check "미리 보기에 차이가 나옵니다" prints "~ templates/kotlin.xml"
+mv "$work/.git-off" "$work/.git"
+echo "git 이 읽을 수 없는 줄" > "$home/.gitconfig"
+run import.sh "$ide"
+check "git 설정을 읽을 수 없으면 import 는 멈춥니다" exits 1
+check "git 이 한 말을 그대로 보여 줍니다" prints "bad config line"
+check "멈춘 import 는 설정 폴더를 그대로 둡니다" same_tree "$ide" "$tmp/kept-ide"
+run export.sh "$ide"
+check "git 설정을 읽을 수 없으면 export 는 멈춥니다" exits 1
+check "멈춘 export 는 config/ 를 그대로 둡니다" same_tree "$work/config" "$tmp/kept-config"
+rm "$home/.gitconfig"
+run import.sh "$ide"
+check "git 이 다시 읽히면 import 가 됩니다" exits 0
+check "넣습니다" same "$ide/templates/kotlin.xml" "$work/config/templates/kotlin.xml"
+
 echo "설정 폴더를 생략할 때"
 run import.sh --dry-run
 check "설정 폴더가 하나도 없으면 멈춥니다" exits 1

@@ -15,8 +15,10 @@ usage_error() {
 [ $# -le 1 ] || usage_error "설정 폴더는 하나만 줍니다: $*"
 case "${1:-}" in -*) usage_error "알 수 없는 옵션입니다: $1" ;; esac
 
+find_sync_mark
+
 # 이 기기 IDE 에 아직 넣지 않은 변경(다른 기기에서 받은 것)이 config/ 에 있으면, 내보내기가 그것을 되돌립니다.
-if [ "$(cat "$(sync_mark)" 2> /dev/null)" != "$(config_digest)" ]; then
+if [ "$(cat "$SYNC_MARK" 2> /dev/null)" != "$(config_digest)" ]; then
   echo "config/ 가 이 기기에서 마지막으로 맞춘 뒤 바뀌었습니다(다른 기기의 변경을 받았거나 이 기기에서 처음 씁니다)." >&2
   echo "./import.sh --dry-run 으로 차이를 보고 ./import.sh 로 넣은 뒤 내보내세요." >&2
   exit 1

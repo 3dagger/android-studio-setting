@@ -31,8 +31,17 @@ manifest() {
 }
 
 # 이 기기의 IDE 와 마지막으로 맞춘(import·export) config/ 의 지문을 .git 안에 둡니다. 기기마다 따로이고 커밋되지 않습니다.
-sync_mark() {
-  echo "$(git rev-parse --git-dir)/android-studio-sync"
+# 둘 곳을 SYNC_MARK 에 정합니다. git 이 저장소를 읽지 못하면(.git 없이 받은 폴더, 읽을 수 없는 ~/.gitconfig) 둘 곳이 없으니,
+# 무엇이든 바꾸기 전에 불러 여기서 멈춥니다.
+find_sync_mark() {
+  local dir
+  if ! dir=$(git rev-parse --absolute-git-dir 2>&1); then
+    echo "git 이 이 저장소를 읽지 못해 멈춥니다. 아무것도 바꾸지 않았습니다." >&2
+    echo "  $dir" >&2
+    echo "git clone 으로 받은 폴더인지, git 설정이 올바른지(git config --global --list) 확인하세요." >&2
+    return 1
+  fi
+  SYNC_MARK="$dir/android-studio-sync"
 }
 
 config_digest() {
@@ -40,7 +49,7 @@ config_digest() {
 }
 
 mark_synced() {
-  config_digest > "$(sync_mark)"
+  config_digest > "$SYNC_MARK"
 }
 
 # plugins/ 에서 마켓플레이스 ID 와 이름을 뽑습니다. 플러그인은 폴더(lib/*.jar)이거나 jar 하나입니다.

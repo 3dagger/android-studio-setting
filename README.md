@@ -170,6 +170,7 @@ git push
 - `export.sh` 는 `config/` 를 매번 새로 채웁니다. 지운 설정도 diff 에 나옵니다.
 - `import.sh` 는 IDE 를 `config/` 에 맞춥니다. `files.txt` 범위 안에서 저장소에 없는 파일은 IDE 에서도 지웁니다(다른 기기에서 지운 설정이 살아나지 않게). 범위 밖 파일은 건드리지 않습니다. Android Studio 가 켜져 있으면 멈춥니다(종료할 때 메모리의 설정으로 다시 덮어쓰기 때문입니다). `--dry-run` 은 켜져 있어도 됩니다.
 - 스크립트는 모르는 옵션·없는 설정 폴더를 받으면 아무것도 하지 않고 멈춥니다(`--dryrun` 같은 오타를 설정 폴더로 알고 진행하지 않게). 옵션은 `import.sh` 의 `--dry-run` 하나이고, 설정 폴더와 순서를 바꿔 써도 됩니다.
+- git 이 이 저장소를 읽지 못하면(`.git` 없이 받은 폴더, 읽을 수 없는 `~/.gitconfig`) `export.sh`·`import.sh` 는 아무것도 바꾸지 않고 멈춥니다. 마지막으로 맞춘 표시를 `.git` 안에 두기 때문입니다. `import.sh --dry-run` 은 됩니다.
 - `./test.sh` 는 위 동작을 임시 폴더에서 확인합니다. 스크립트를 복사해 임시 설정 폴더로 돌리므로 실제 IDE 설정과 이 저장소의 `config/` 는 바뀌지 않습니다. Android Studio 가 켜져 있어도 됩니다. PR 과 `main` 에서도(macOS·Linux) 돕니다.
 - 심볼릭 링크를 쓰지 않습니다. IDE 가 설정 파일을 새로 쓰면서 링크가 일반 파일로 바뀔 수 있습니다.
 - `studio.vmoptions` 는 Toolbox 가 넣는 줄(`-Dide.managed.by.toolbox`·`-Dtoolbox.notification.*` — 기기별 토큰·경로)을 빼고 담고, 넣을 때는 그 기기의 Toolbox 줄을 남깁니다.
