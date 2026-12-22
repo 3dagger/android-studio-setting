@@ -1,0 +1,24 @@
+name: test
+
+on:
+  push:
+    branches: [main]
+  pull_request:
+
+permissions:
+  contents: read
+
+jobs:
+  test:
+    # 스크립트가 macOS·Linux 를 모두 받으므로(common.sh 의 config_base) 둘 다에서 돌립니다
+    strategy:
+      fail-fast: false
+      matrix:
+        os: [macos-latest, ubuntu-latest]
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v7
+
+      # 임시 설정 폴더로 import → export 를 왕복하고, 잘못 쓴 인자·Toolbox 줄·켜져 있을 때 멈춤을 확인합니다
+      - name: 스크립트 동작 확인
+        run: ./test.sh
