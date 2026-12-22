@@ -30,6 +30,8 @@ done
 [ -n "$dst" ] || dst=$(latest_config_dir)
 [ -d "$dst" ] || usage_error "설정 폴더가 없습니다: $dst"
 if ! $dry_run; then
+  # 미리 보기는 아무것도 남기지 않으므로 git 이 저장소를 읽지 못해도 됩니다.
+  find_sync_mark
   case "$dst" in
     "$(config_base)"/*)
       if studio_running; then
