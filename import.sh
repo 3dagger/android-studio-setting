@@ -8,12 +8,27 @@ set -euo pipefail
 cd "$(dirname "$0")"
 source ./common.sh
 
+usage_error() {
+  echo "$1" >&2
+  echo "사용: ./import.sh [--dry-run] [설정 폴더]" >&2
+  exit 2
+}
+
+# 인자는 순서와 상관없이 받습니다. 옵션을 잘못 쓰면(--dryrun 등) 그것을 설정 폴더로 알고 넣어 버리지 않고 멈춥니다.
 dry_run=false
-if [ "${1:-}" = --dry-run ]; then
-  dry_run=true
-  shift
-fi
-dst="${1:-$(latest_config_dir)}"
+dst=""
+for arg in "$@"; do
+  case "$arg" in
+    --dry-run) dry_run=true ;;
+    -*) usage_error "알 수 없는 옵션입니다: $arg" ;;
+    *)
+      [ -z "$dst" ] || usage_error "설정 폴더는 하나만 줍니다: $dst, $arg"
+      dst="$arg"
+      ;;
+  esac
+done
+[ -n "$dst" ] || dst=$(latest_config_dir)
+[ -d "$dst" ] || usage_error "설정 폴더가 없습니다: $dst"
 if ! $dry_run; then
   case "$dst" in
     "$(config_base)"/*)

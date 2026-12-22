@@ -169,6 +169,7 @@ git push
 - 설정 폴더는 버전마다 따로 생깁니다(`~/Library/Application Support/Google/AndroidStudio2026.2.1`, Linux 는 `~/.config/Google/…`). 두 스크립트 모두 가장 높은 버전 폴더를 고르고, 다른 폴더는 인자로 줍니다: `./import.sh <설정 폴더>`.
 - `export.sh` 는 `config/` 를 매번 새로 채웁니다. 지운 설정도 diff 에 나옵니다.
 - `import.sh` 는 IDE 를 `config/` 에 맞춥니다. `files.txt` 범위 안에서 저장소에 없는 파일은 IDE 에서도 지웁니다(다른 기기에서 지운 설정이 살아나지 않게). 범위 밖 파일은 건드리지 않습니다. Android Studio 가 켜져 있으면 멈춥니다(종료할 때 메모리의 설정으로 다시 덮어쓰기 때문입니다). `--dry-run` 은 켜져 있어도 됩니다.
+- 스크립트는 모르는 옵션·없는 설정 폴더를 받으면 아무것도 하지 않고 멈춥니다(`--dryrun` 같은 오타를 설정 폴더로 알고 진행하지 않게). 옵션은 `import.sh` 의 `--dry-run` 하나이고, 설정 폴더와 순서를 바꿔 써도 됩니다.
 - 심볼릭 링크를 쓰지 않습니다. IDE 가 설정 파일을 새로 쓰면서 링크가 일반 파일로 바뀔 수 있습니다.
 - `studio.vmoptions` 는 Toolbox 가 넣는 줄(`-Dide.managed.by.toolbox`·`-Dtoolbox.notification.*` — 기기별 토큰·경로)을 빼고 담고, 넣을 때는 그 기기의 Toolbox 줄을 남깁니다.
 
