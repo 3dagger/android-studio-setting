@@ -31,7 +31,10 @@ MANIFEST
 echo "# 테스트용" > "$work/plugins.txt"
 
 # STUDIO_RUNNING=1 이면 Android Studio 가 켜져 있는 것으로 답합니다.
-printf '#!/usr/bin/env bash\n[ "${STUDIO_RUNNING:-0}" = 1 ]\n' > "$stubs/pgrep"
+cat > "$stubs/pgrep" <<'STUB'
+#!/usr/bin/env bash
+[ "${STUDIO_RUNNING:-0}" = 1 ]
+STUB
 chmod +x "$stubs/pgrep"
 if [ "$(PATH="$stubs:$PATH" command -v pgrep)" != "$stubs/pgrep" ]; then
   echo "가짜 pgrep 이 잡히지 않아 멈춥니다." >&2
@@ -61,7 +64,7 @@ check() {
     echo "  FAIL  $name"
     # 원인을 볼 수 있게 마지막으로 돌린 스크립트의 종료 코드와 출력을 붙입니다.
     echo "        종료 코드 $status, 출력:"
-    sed 's/^/        | /' <<< "$out"
+    while IFS= read -r line; do echo "        | $line"; done <<< "$out"
     failures=$((failures + 1))
   fi
 }
