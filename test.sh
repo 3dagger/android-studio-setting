@@ -176,6 +176,38 @@ check "IDE 에서 지운 파일은 config/ 에서도 빠집니다" not test -e "
 run import.sh --dry-run "$ide"
 check "내보낸 직후에는 넣을 차이가 없습니다" prints "차이 없음"
 
+echo "올리면 안 되는 흔적"
+run export.sh "$ide"
+check "흔적이 없으면 경고가 없습니다" not prints "⚠"
+cat >> "$ide/options/editor.xml" <<'XML'
+<option name="githubToken" value="abc123" />
+<option name="emptyToken" value="" />
+<option name="fontSize" value="13" />
+<template name="input:password" value="&lt;input type=&quot;password&quot;&gt;" />
+XML
+cat >> "$ide/templates/kotlin.xml" <<'XML'
+mac /Users/someone/project
+linux /home/someone/project
+windows C:\Users\someone\project
+api_key = abc
+XML
+run export.sh "$ide"
+check "흔적이 있으면 경고합니다" prints "⚠ 공개 저장소에 올리면 안 될 수 있는 줄입니다"
+check "값이 채워진 토큰 옵션을 찾습니다" prints 'config/options/editor.xml:2:<option name="githubToken"'
+check "값이 빈 옵션은 잡지 않습니다" not prints "emptyToken"
+check "상관없는 옵션은 잡지 않습니다" not prints "fontSize"
+check "비밀번호 입력란을 만드는 템플릿은 잡지 않습니다" not prints "input:password"
+check "macOS 홈 경로를 찾습니다" prints "config/templates/kotlin.xml:2:mac /Users/someone/project"
+check "Linux 홈 경로를 찾습니다" prints "linux /home/someone/project"
+check "Windows 홈 경로를 찾습니다" prints 'windows C:\Users\someone\project'
+check "키처럼 보이는 줄을 찾습니다" prints "api_key = abc"
+check "막지는 않습니다" exits 0
+check "끝까지 내보냅니다" prints "완료."
+echo "editor" > "$ide/options/editor.xml"
+echo "template v2" > "$ide/templates/kotlin.xml"
+run export.sh "$ide"
+check "흔적을 지우면 경고가 없습니다" not prints "⚠"
+
 echo "이 기기의 금지어"
 check "금지어 목록이 없으면 금지어 경고가 없습니다" not prints "금지어"
 # 이 기기에만 두는 금지어 목록입니다. 주석·빈 줄·앞뒤 공백이 섞여 있어도 됩니다.

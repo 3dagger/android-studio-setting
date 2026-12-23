@@ -53,6 +53,22 @@ mark_synced() {
   config_digest > "$SYNC_MARK"
 }
 
+# 공개 저장소에 올리면 안 되는 흔적을 찾습니다. 맞는 줄을 출력하고, 있으면 0 을 돌려줍니다.
+# IDE 설정은 <option name="…" value="…"/> 꼴이라, 이름이 토큰·비밀번호처럼 보이고 값이 채워진 줄도 봅니다.
+scan_secrets() {
+  grep -rnEi \
+    -e '(token|secret|password|passwd|api[_-]?key)[[:space:]]*[=:]' \
+    -e '<option[[:space:]]+name="[^"]*(token|secret|password|passwd|api[_-]?key)[^"]*"[[:space:]]+value="[^"]' \
+    -e 'email[[:space:]]*=' \
+    -e '/Users/' \
+    -e '/home/' \
+    -e '[A-Za-z]:[\\/]Users[\\/]' \
+    -e '-----BEGIN' \
+    -e 'gh[pousr]_[A-Za-z0-9]{20,}' \
+    -e 'AKIA[0-9A-Z]{16}' \
+    config plugins.txt
+}
+
 # 이 기기에만 두는 금지어 목록(PRIVATE_WORDS)입니다. .git 안이라 커밋되지 않습니다.
 # 회사·사내 프로젝트 이름처럼, 공개 저장소의 검사 규칙에는 적을 수 없는 말을 한 줄에 하나씩 적습니다.
 # # 으로 시작하는 줄과 빈 줄은 건너뛰고, 앞뒤 공백은 뗍니다.

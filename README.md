@@ -172,6 +172,7 @@ git push
 - 스크립트는 모르는 옵션·없는 설정 폴더를 받으면 아무것도 하지 않고 멈춥니다(`--dryrun` 같은 오타를 설정 폴더로 알고 진행하지 않게). 옵션은 `import.sh` 의 `--dry-run` 하나이고, 설정 폴더와 순서를 바꿔 써도 됩니다.
 - git 이 이 저장소를 읽지 못하면(`.git` 없이 받은 폴더, 읽을 수 없는 `~/.gitconfig`) `export.sh`·`import.sh` 는 아무것도 바꾸지 않고 멈춥니다. 마지막으로 맞춘 표시를 `.git` 안에 두기 때문입니다. `import.sh --dry-run` 은 됩니다.
 - 회사·사내 프로젝트 이름처럼 이 저장소에 적을 수 없는 말은 `.git/android-studio-private-words` 에 한 줄에 하나씩 적어 둡니다(기기마다 따로이고 커밋되지 않습니다). `export.sh` 가 끝나며 `config/`·`plugins.txt` 에서 그 말이 든 줄을 찾아 보여 줍니다. 막지는 않으니 커밋 전에 봅니다. 적힌 글자 그대로 찾고 대소문자는 가리지 않습니다. `#` 으로 시작하는 줄과 빈 줄은 건너뜁니다.
+- `export.sh` 가 끝나며 `config/`·`plugins.txt` 에서 토큰·비밀번호·이메일·홈 폴더 경로(`/Users/…`·`/home/…`·`C:\Users\…`)·개인 키 같은 줄을 찾아 보여 줍니다. 이름이 토큰·비밀번호처럼 보이고 값이 채워진 `<option>` 도 찾습니다. 막지는 않으니 커밋 전에 봅니다.
 - `./test.sh` 는 위 동작을 임시 폴더에서 확인합니다. 스크립트를 복사해 임시 설정 폴더로 돌리므로 실제 IDE 설정과 이 저장소의 `config/` 는 바뀌지 않습니다. Android Studio 가 켜져 있어도 됩니다. PR 과 `main` 에서도(macOS·Linux) 돕니다.
 - 심볼릭 링크를 쓰지 않습니다. IDE 가 설정 파일을 새로 쓰면서 링크가 일반 파일로 바뀔 수 있습니다.
 - `studio.vmoptions` 는 Toolbox 가 넣는 줄(`-Dide.managed.by.toolbox`·`-Dtoolbox.notification.*` — 기기별 토큰·경로)을 빼고 담고, 넣을 때는 그 기기의 Toolbox 줄을 남깁니다.
