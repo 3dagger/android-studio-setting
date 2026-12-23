@@ -42,6 +42,7 @@ find_sync_mark() {
     return 1
   fi
   SYNC_MARK="$dir/android-studio-sync"
+  PRIVATE_WORDS="$dir/android-studio-private-words"
 }
 
 config_digest() {
@@ -50,6 +51,22 @@ config_digest() {
 
 mark_synced() {
   config_digest > "$SYNC_MARK"
+}
+
+# 이 기기에만 두는 금지어 목록(PRIVATE_WORDS)입니다. .git 안이라 커밋되지 않습니다.
+# 회사·사내 프로젝트 이름처럼, 공개 저장소의 검사 규칙에는 적을 수 없는 말을 한 줄에 하나씩 적습니다.
+# # 으로 시작하는 줄과 빈 줄은 건너뛰고, 앞뒤 공백은 뗍니다.
+private_words() {
+  [ -f "$PRIVATE_WORDS" ] || return 0
+  sed -e 's/^[[:space:]]*//' -e 's/[[:space:]]*$//' "$PRIVATE_WORDS" | grep -v -e '^#' -e '^$' || true
+}
+
+# 금지어가 든 줄을 찾습니다. 적힌 글자 그대로, 대소문자는 가리지 않습니다. 맞는 줄을 출력하고, 있으면 0 을 돌려줍니다.
+scan_private_words() {
+  local words
+  words=$(private_words)
+  [ -n "$words" ] || return 1
+  grep -rnFi -e "$words" config plugins.txt
 }
 
 # plugins/ 에서 마켓플레이스 ID 와 이름을 뽑습니다. 플러그인은 폴더(lib/*.jar)이거나 jar 하나입니다.

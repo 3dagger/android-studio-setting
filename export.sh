@@ -51,4 +51,11 @@ find config -name .DS_Store -delete
 } > plugins.txt
 mark_synced
 
+if found=$(scan_private_words); then
+  echo
+  echo "⚠ 이 기기의 금지어($PRIVATE_WORDS)가 든 줄입니다. 공개 저장소에 올리지 마세요:"
+  while IFS= read -r line; do echo "  $line"; done <<< "$found"
+  echo
+fi
+
 echo "완료. git status·git diff 로 바뀐 것을 확인한 뒤 커밋하세요."
