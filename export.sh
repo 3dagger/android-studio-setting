@@ -51,6 +51,12 @@ find config -name .DS_Store -delete
 } > plugins.txt
 mark_synced
 
+if found=$(scan_secrets); then
+  echo
+  echo "⚠ 공개 저장소에 올리면 안 될 수 있는 줄입니다. 커밋 전에 확인하세요:"
+  while IFS= read -r line; do echo "  $line"; done <<< "$found"
+fi
+
 if found=$(scan_private_words); then
   echo
   echo "⚠ 이 기기의 금지어($PRIVATE_WORDS)가 든 줄입니다. 공개 저장소에 올리지 마세요:"
