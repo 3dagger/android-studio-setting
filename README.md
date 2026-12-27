@@ -133,7 +133,7 @@ Editor Color Scheme 은 담지 않습니다. Gerry Storm 테마를 고르면 같
    ./import.sh --dry-run
    ./import.sh
    ```
-3. 끝에 나오는 플러그인(`plugins.txt`)을 Settings > Plugins > Marketplace 에서 설치하고, 테마를 다시 고릅니다([테마·글꼴](#테마글꼴)).
+3. 끝에 나오는 빠진 플러그인을 Settings > Plugins > Marketplace 에서 설치하고, 테마를 다시 고릅니다([테마·글꼴](#테마글꼴)).
 
 덮이거나 지운 파일은 `backup/<설정 폴더>-<시각>/` 에 남습니다(커밋하지 않습니다).
 
@@ -169,6 +169,7 @@ git push
 - 설정 폴더는 버전마다 따로 생깁니다(`~/Library/Application Support/Google/AndroidStudio2026.2.1`, Linux 는 `~/.config/Google/…`). 두 스크립트 모두 가장 높은 버전 폴더를 고르고, 다른 폴더는 인자로 줍니다: `./import.sh <설정 폴더>`.
 - `export.sh` 는 `config/` 를 매번 새로 채웁니다. 지운 설정도 diff 에 나옵니다.
 - `import.sh` 는 IDE 를 `config/` 에 맞춥니다. `files.txt` 범위 안에서 저장소에 없는 파일은 IDE 에서도 지웁니다(다른 기기에서 지운 설정이 살아나지 않게). 범위 밖 파일은 건드리지 않습니다. Android Studio 가 켜져 있으면 멈춥니다(종료할 때 메모리의 설정으로 다시 덮어쓰기 때문입니다). `--dry-run` 은 켜져 있어도 됩니다.
+- `import.sh` 는 끝날 때 `plugins.txt` 에 있는데 이 설정 폴더의 `plugins/` 에 없는 플러그인만 알려 줍니다. 넣을 차이가 없을 때와 `--dry-run` 에도 알려 줍니다. 플러그인은 옮기지 않으니 설치는 직접 합니다.
 - 스크립트는 모르는 옵션·없는 설정 폴더를 받으면 아무것도 하지 않고 멈춥니다(`--dryrun` 같은 오타를 설정 폴더로 알고 진행하지 않게). 옵션은 `import.sh` 의 `--dry-run` 하나이고, 설정 폴더와 순서를 바꿔 써도 됩니다.
 - git 이 이 저장소를 읽지 못하면(`.git` 없이 받은 폴더, 읽을 수 없는 `~/.gitconfig`) `export.sh`·`import.sh` 는 아무것도 바꾸지 않고 멈춥니다. 마지막으로 맞춘 표시를 `.git` 안에 두기 때문입니다. `import.sh --dry-run` 은 됩니다.
 - 회사·사내 프로젝트 이름처럼 이 저장소에 적을 수 없는 말은 `.git/android-studio-private-words` 에 한 줄에 하나씩 적어 둡니다(기기마다 따로이고 커밋되지 않습니다). `export.sh` 가 끝나며 `config/`·`plugins.txt` 에서 그 말이 든 줄을 찾아 보여 줍니다. 막지는 않으니 커밋 전에 봅니다. 적힌 글자 그대로 찾고 대소문자는 가리지 않습니다. `#` 으로 시작하는 줄과 빈 줄은 건너뜁니다.

@@ -96,6 +96,19 @@ list_plugins() {
   return 0
 }
 
+# plugins.txt 에 적혀 있는데 설정 폴더($1)의 plugins/ 에 없는 플러그인 줄을 그대로 출력합니다.
+# ID 는 줄에서 # 앞까지입니다. plugins.txt 가 없거나 적힌 플러그인이 없으면 아무것도 출력하지 않습니다.
+missing_plugins() {
+  local installed line id
+  [ -f plugins.txt ] || return 0
+  installed=$(list_plugins "$1/plugins" | sed 's/[[:space:]]*#.*//')
+  { grep -v -e '^[[:space:]]*#' -e '^[[:space:]]*$' plugins.txt || true; } | while IFS= read -r line; do
+    id=${line%%#*}
+    id=${id%"${id##*[![:space:]]}"} # 끝의 공백을 뗍니다
+    grep -qxF -- "$id" <<< "$installed" || echo "$line"
+  done
+}
+
 plugin_line() {
   local xml
   [ -f "$1" ] || return 1

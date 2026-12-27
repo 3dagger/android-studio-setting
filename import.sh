@@ -3,6 +3,7 @@
 # 덮이거나 지워지는 파일은 backup/ 에 먼저 둡니다.
 # 사용: ./import.sh [--dry-run] [설정 폴더]   (생략하면 가장 최신 AndroidStudio* 폴더)
 #   --dry-run: 아무것도 바꾸지 않고 바뀔 파일과 차이만 보여 줍니다. Android Studio 가 켜져 있어도 됩니다.
+# 끝에 plugins.txt 에 있는데 이 설정 폴더에 설치되지 않은 플러그인을 알립니다(--dry-run 에도). 설치는 직접 합니다.
 # 넣을 때는 Android Studio 를 끈 상태여야 합니다 — 켜져 있으면 종료할 때 메모리의 설정으로 다시 덮어씁니다.
 set -euo pipefail
 cd "$(dirname "$0")"
@@ -69,10 +70,24 @@ changes() {
   done
 }
 
+# 플러그인은 바이너리라 옮기지 않습니다. 설정이 같아도 플러그인은 빠져 있을 수 있으니 끝날 때마다 알립니다.
+report_plugins() {
+  local missing line
+  missing=$(missing_plugins "$dst")
+  echo
+  if [ -z "$missing" ]; then
+    echo "플러그인: 빠진 것 없음"
+    return 0
+  fi
+  echo "빠진 플러그인 — Settings > Plugins > Marketplace 에서 ID 로 찾아 설치하세요:"
+  while IFS= read -r line; do echo "  $line"; done <<< "$missing"
+}
+
 list=$(changes)
 if [ -z "$list" ]; then
   echo "차이 없음"
   $dry_run || mark_synced
+  report_plugins
   exit 0
 fi
 echo "$list"
@@ -82,6 +97,7 @@ if $dry_run; then
     [ "$op" = "~" ] || continue
     diff -u -L "IDE: $f" -L "저장소: $f" <(current "$f") "config/$f" || true
   done
+  report_plugins
   exit 0
 fi
 
@@ -103,5 +119,5 @@ done
 mark_synced
 
 [ -d "$backup" ] && echo "덮이거나 지운 파일 백업: $backup"
-echo "완료. 플러그인은 Settings > Plugins 에서 설치하세요:"
-grep -v '^#' plugins.txt || true
+echo "완료."
+report_plugins
