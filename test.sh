@@ -291,6 +291,46 @@ check "낮은 버전의 폴더는 건드리지 않습니다" same_tree "$base/An
 run export.sh
 check "export 도 가장 높은 버전의 폴더에서 내보냅니다" prints "내보내는 곳: $latest"
 
+echo "빠진 플러그인"
+run import.sh --dry-run
+check "넣을 차이가 없습니다" prints "차이 없음"
+check "plugins.txt 의 플러그인이 모두 있으면 빠진 것이 없다고 알립니다" prints "플러그인: 빠진 것 없음"
+check "설치된 플러그인은 나열하지 않습니다" not prints "com.example.demo"
+# jar 하나로 설치된 플러그인과, 이름이 앞부분만 같은 플러그인을 더합니다.
+echo '<idea-plugin><id>com.example.single</id><name>Single</name></idea-plugin>' > "$tmp/jar/META-INF/plugin.xml"
+(cd "$tmp/jar" && zip -q -r "$latest/plugins/single.jar" META-INF)
+printf '%s\n' "# 테스트용" "com.example.demo  # Demo" "com.example.single  # Single" \
+  "com.example.absent  # Absent" "com.example.dem  # Dem" "com.example.bare" > "$work/plugins.txt"
+keep latest "$latest"
+run import.sh --dry-run
+check "넣을 차이가 없어도 빠진 플러그인을 알립니다" prints "빠진 플러그인"
+check "빠진 플러그인의 줄을 그대로 보여 줍니다" prints "  com.example.absent  # Absent"
+check "ID 가 앞부분만 같으면 빠진 것입니다" prints "  com.example.dem  # Dem"
+check "이름 없이 ID 만 적은 줄도 봅니다" prints "  com.example.bare"
+check "폴더로 설치된 플러그인은 나열하지 않습니다" not prints "com.example.demo"
+check "jar 하나로 설치된 플러그인은 나열하지 않습니다" not prints "com.example.single"
+check "주석 줄은 나열하지 않습니다" not prints "테스트용"
+check "미리 보기는 설정 폴더를 그대로 둡니다" same_tree "$latest" "$tmp/kept-latest"
+run import.sh
+check "차이 없이 끝나는 import 도 알립니다" prints "  com.example.absent  # Absent"
+echo "template v3" > "$work/config/templates/kotlin.xml"
+run import.sh --dry-run
+check "차이가 있는 미리 보기도 알립니다" prints "  com.example.absent  # Absent"
+run import.sh
+check "넣은 뒤에도 알립니다" prints "  com.example.absent  # Absent"
+check "넣은 뒤에도 설치된 플러그인은 나열하지 않습니다" not prints "com.example.demo"
+check "플러그인을 설치하거나 지우지 않습니다" same_tree "$latest/plugins" "$tmp/kept-latest/plugins"
+rm -r "$latest/plugins"
+run import.sh --dry-run
+check "plugins/ 폴더가 없으면 모두 빠진 것으로 알립니다" prints "  com.example.demo  # Demo"
+check "plugins/ 폴더가 없어도 끝납니다" exits 0
+echo "# 테스트용" > "$work/plugins.txt"
+run import.sh --dry-run
+check "plugins.txt 에 적힌 플러그인이 없으면 빠진 것이 없습니다" prints "플러그인: 빠진 것 없음"
+rm "$work/plugins.txt"
+run import.sh --dry-run
+check "plugins.txt 가 없어도 끝납니다" exits 0
+
 echo
 if [ "$failures" -gt 0 ]; then
   echo "실패 $failures 건"

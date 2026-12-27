@@ -14,7 +14,7 @@
 1. `git pull --rebase`
 2. `./import.sh --dry-run` — 바뀔 것(`+` 새로, `~` 바뀜, `-` 지움)을 요약해 보여 주고 확인받는다.
 3. Android Studio 종료(확인받고) → `./import.sh` → 다시 켜기.
-4. `plugins.txt` 와 설치된 플러그인(설정 폴더의 `plugins/`)을 비교해 빠진 것을 알려 준다. 설치는 사용자가 Settings > Plugins 에서 한다.
+4. `import.sh` 끝에 나오는 빠진 플러그인을 알려 준다(`--dry-run` 에도 나온다). 설치는 사용자가 Settings > Plugins 에서 한다.
 
 pull 하고 import 하지 않은 채로 두지 않는다. 그 상태에서 export 하면 받은 변경을 되돌린다(`export.sh` 가 막는다).
 
