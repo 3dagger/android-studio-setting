@@ -155,6 +155,17 @@ check "바뀌지 않은 파일은 백업하지 않습니다" not test -e "$backu
 run import.sh "$ide"
 check "다시 넣으면 차이가 없습니다" prints "차이 없음"
 
+echo "Toolbox 없이 설치한 기기에 넣기"
+plain="$tmp/ide/AndroidStudio2026.1.2"
+mkdir -p "$plain"
+echo "-Xmx2048m" > "$plain/studio.vmoptions"
+run import.sh "$plain"
+check "vmoptions 에 Toolbox 줄이 없어도 import 가 끝납니다" exits 0
+check "vmoptions 에 저장소 값을 넣습니다" same "$plain/studio.vmoptions" "$work/config/studio.vmoptions"
+check "vmoptions 뒤의 파일도 넣습니다" same "$plain/templates/kotlin.xml" "$work/config/templates/kotlin.xml"
+check "임시 파일을 남기지 않습니다" not test -e "$plain/studio.vmoptions.tmp"
+check "완료를 알립니다" prints "완료."
+
 echo "넣은 뒤 내보내기"
 run export.sh "$ide"
 check "넣은 뒤에는 export 가 됩니다" exits 0
