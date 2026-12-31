@@ -111,8 +111,11 @@ echo "$list" | while read -r op f; do
     rm "$dst/$f"
   else
     mkdir -p "$dst/$(dirname "$f")"
-    # 그 기기의 Toolbox 줄은 남깁니다.
-    { [ "$f" = studio.vmoptions ] && [ -f "$dst/$f" ] && grep "$TOOLBOX_LINE" "$dst/$f"; cat "config/$f"; } > "$dst/$f.tmp"
+    # 그 기기의 Toolbox 줄은 남깁니다. Toolbox 없이 설치한 기기에는 그 줄이 없어 grep 이 실패하지만, 멈추지 않고 이어 갑니다.
+    {
+      if [ "$f" = studio.vmoptions ] && [ -f "$dst/$f" ]; then grep "$TOOLBOX_LINE" "$dst/$f" || true; fi
+      cat "config/$f"
+    } > "$dst/$f.tmp"
     mv "$dst/$f.tmp" "$dst/$f"
   fi
 done
